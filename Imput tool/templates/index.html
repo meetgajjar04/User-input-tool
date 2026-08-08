@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Submit your info{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Submit your details</h1>
+  <p class="subtitle">This form calls the <code>/api/submit</code> API, which stores your data in the SQL database.</p>
+
+  <form id="entry-form">
+    <label>Name
+      <input type="text" name="name" required>
+    </label>
+    <label>Email
+      <input type="email" name="email" required>
+    </label>
+    <label>Phone
+      <input type="text" name="phone">
+    </label>
+    <label>Message
+      <textarea name="message" rows="4"></textarea>
+    </label>
+    <button type="submit">Submit</button>
+  </form>
+
+  <div id="result" class="result"></div>
+
+  <p class="admin-link"><a href="{{ url_for('admin_login') }}">Admin panel &rarr;</a></p>
+</div>
+
+<script>
+document.getElementById('entry-form').addEventListener('submit', async function (e) {
+  e.preventDefault();
+  const form = e.target;
+  const data = Object.fromEntries(new FormData(form).entries());
+  const resultEl = document.getElementById('result');
+  resultEl.textContent = 'Submitting...';
+  resultEl.className = 'result';
+
+  try {
+    const res = await fetch('/api/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    const json = await res.json();
+    if (res.ok && json.success) {
+      resultEl.textContent = 'Thanks! Your data was saved.';
+      resultEl.className = 'result success';
+      form.reset();
+    } else {
+      resultEl.textContent = 'Error: ' + (json.error || 'could not save');
+      resultEl.className = 'result error';
+    }
+  } catch (err) {
+    resultEl.textContent = 'Network error: ' + err;
+    resultEl.className = 'result error';
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="card wide">
+  <div class="admin-header">
+    <h1>Admin Dashboard</h1>
+    <div class="admin-actions">
+      <a class="btn" href="{{ url_for('admin_export') }}">Export to Excel</a>
+      <a class="btn secondary" href="{{ url_for('admin_logout') }}">Log out</a>
+    </div>
+  </div>
+
+  <p class="subtitle">{{ entries|length }} record(s) submitted via the API.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Message</th>
+        <th>Submitted at</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in entries %}
+      <tr>
+        <td>{{ e.id }}</td>
+        <td>{{ e.name }}</td>
+        <td>{{ e.email }}</td>
+        <td>{{ e.phone or '' }}</td>
+        <td>{{ e.message or '' }}</td>
+        <td>{{ e.created_at }}</td>
+        <td>
+          <form method="POST" action="{{ url_for('admin_delete', entry_id=e.id) }}"
+                onsubmit="return confirm('Delete this entry?');">
+            <button type="submit" class="btn danger small">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="empty">No entries yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
